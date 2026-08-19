@@ -1,6 +1,6 @@
 # DayStay MVP — Finland
 
-A deliberately simple MVP for the #18 concept: monetising hotel rooms that would otherwise sit empty during the day.
+A deliberately simple MVP concept: monetising hotel rooms that would otherwise sit empty during the day.
 
 ## What is included
 - Customer-facing search for day-use rooms
