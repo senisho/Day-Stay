@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DayStay — Helsinki hotel rooms by the hour</title>
+<style>
+:root{--bg:#f6f7f5;--card:#fff;--text:#17201b;--muted:#66716a;--line:#dde3de;--accent:#1f6b4f;--accent2:#e8f2ed}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:18px 5%;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:800}.badge{background:var(--accent2);color:var(--accent);padding:7px 10px;border-radius:999px;font-size:12px;font-weight:700}
+main{max-width:1100px;margin:0 auto;padding:38px 20px 70px}.hero{text-align:center;max-width:760px;margin:auto}.hero h1{font-size:44px;line-height:1.05;margin:10px 0 14px}.hero p{color:var(--muted);font-size:18px}
+.search{margin:30px auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:10px;box-shadow:0 8px 25px #17201b0a}
+input,select,button{font:inherit;border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff}button{cursor:pointer;background:var(--accent);color:#fff;border:0;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}.photo{height:150px;background:linear-gradient(135deg,#dce8e1,#b8cfc4);display:flex;align-items:end;padding:14px;font-weight:800}.content{padding:16px}.meta{color:var(--muted);font-size:14px}.price{font-size:25px;font-weight:800;margin:12px 0}.small{font-size:13px;color:var(--muted)}.pill{display:inline-block;background:#f0f4f1;padding:6px 8px;border-radius:8px;margin:4px 4px 0 0;font-size:12px}.admin{margin-top:55px;background:#17201b;color:#fff;border-radius:20px;padding:24px}.admin h2{margin-top:0}.admin-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{background:#253129;padding:15px;border-radius:12px}.stat b{display:block;font-size:26px;margin-top:5px}.toast{position:fixed;right:20px;bottom:20px;background:#17201b;color:#fff;padding:14px 18px;border-radius:12px;display:none}
+@media(max-width:800px){.search,.grid,.admin-grid{grid-template-columns:1fr}.hero h1{font-size:36px}}
+</style>
+</head>
+<body>
+<header><div class="logo">DayStay</div><div class="badge">MVP · Helsinki</div></header>
+<main>
+<section class="hero">
+<h1>Use a hotel room for the day.</h1>
+<p>Private rooms in Helsinki for a few hours — for work, rest, meetings or between flights.</p>
+</section>
+
+<section class="search">
+<select id="area"><option>Helsinki</option><option>Vantaa</option><option>Espoo</option></select>
+<input id="date" type="date">
+<select id="duration"><option value="3">3 hours</option><option value="4" selected>4 hours</option><option value="5">5 hours</option><option value="6">6 hours</option></select>
+<button onclick="searchRooms()">Find rooms</button>
+</section>
+
+<h2>Available today</h2>
+<div id="rooms" class="grid"></div>
+
+<section class="admin">
+<h2>Hotel partner view</h2>
+<p class="small" style="color:#cbd5cf">A deliberately simple hotel-side dashboard for the pilot. No PMS integration required.</p>
+<div class="admin-grid">
+<div class="stat">Potential day rooms<b id="potential">12</b></div>
+<div class="stat">Listed today<b id="listed">8</b></div>
+<div class="stat">Booked<b id="booked">3</b></div>
+<div class="stat">Revenue<b id="revenue">€132</b></div>
+</div>
+<p style="margin-top:20px"><button onclick="addInventory()">+ Add 1 room to today's inventory</button></p>
+</section>
+</main>
+<div id="toast" class="toast"></div>
+
+<script>
+const rooms=[
+{name:"Harbour King Room",hotel:"Example Hotel Helsinki",area:"Katajanokka",time:"10:00–14:00",price:39,features:["Wi‑Fi","Desk","Private bathroom"]},
+{name:"City Work Room",hotel:"Example Hotel Central",area:"Kamppi",time:"09:00–13:00",price:35,features:["Wi‑Fi","Desk","Coffee"]},
+{name:"Airport Day Room",hotel:"Example Airport Hotel",area:"Vantaa",time:"11:00–16:00",price:49,features:["Wi‑Fi","Shower","Luggage storage"]}
+];
+let booked=3,revenue=132,listed=8,potential=12;
+function render(list=rooms){
+document.getElementById("rooms").innerHTML=list.map((r,i)=>`
+<article class="card">
+<div class="photo">${r.hotel}</div><div class="content">
+<div class="meta">${r.area} · ${r.time}</div><h3>${r.name}</h3>
+<div>${r.features.map(x=>`<span class="pill">${x}</span>`).join("")}</div>
+<div class="price">€${r.price} <span class="small">/ day-use</span></div>
+<button style="width:100%" onclick="book(${i})">Book this room</button>
+</div></article>`).join("");
+}
+function book(i){
+const r=rooms[i]; booked++; revenue+=r.price; listed=Math.max(0,listed-1);
+document.getElementById("booked").textContent=booked;
+document.getElementById("revenue").textContent="€"+revenue;
+document.getElementById("listed").textContent=listed;
+toast(`Booking confirmed: ${r.name}, ${r.time}`);
+}
+function addInventory(){potential++;listed++;document.getElementById("potential").textContent=potential;document.getElementById("listed").textContent=listed;toast("Room added to today's day-use inventory.");}
+function searchRooms(){
+const area=document.getElementById("area").value;
+render(area==="Helsinki"?rooms:rooms.filter(r=>r.area==="Vantaa"||r.area==="Espoo"));
+toast(`Showing day-use rooms for ${area}`);
+}
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2600)}
+document.getElementById("date").value=new Date().toISOString().slice(0,10);
+render();
+</script>
+</body></html>
